@@ -1,0 +1,215 @@
+---
+title: "Sample"
+output: html_document
+---
+
+```{r}
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(grid)
+
+#load reference data
+reference <- read.csv("combined_microbiome_reference.csv") # point to the correct file path 
+colnames(reference) <- tolower(colnames(reference))
+#colnames(reference) <- gsub("^g__", "", colnames(reference))
+
+#exclude sample name
+bacteria <- setdiff(colnames(reference), "sample_name")
+
+reference <- reference[bacteria]
+```
+
+```{r}
+#calculating richness
+species_richness <- apply(reference[bacteria], 1, function(x) sum(x > 0))
+
+# Create percentile-based cutoffs (10 bins for 1–10 scale)
+percentile_bins <- quantile(species_richness, probs = seq(0, 1, length.out = 11), na.rm = TRUE)
+
+# Function to assign a score 1–10 based on percentile bins
+scale_percentile <- function(val) {
+  for (i in 1:10) {
+    if (val <= percentile_bins[i + 1]) return(i)
+  }
+  return(10)
+}
+```
+
+```{r}
+#load reference data
+firmicutes_list <- paste0("g__", tolower(readLines("GI_F_taxa.txt")))
+bacteroidetes_list <- paste0("g__", tolower(readLines("GI_B_taxa.txt")))
+
+# Function to compute F/B ratio
+compute_FB_ratio <- function(row, f_list, b_list) {
+  names(row) <- tolower(names(row))
+  f_abund <- sum(row[names(row) %in% f_list], na.rm = TRUE)
+  b_abund <- sum(row[names(row) %in% b_list], na.rm = TRUE)
+  return(f_abund / b_abund)
+}
+
+# Compute F/B ratio for each reference sample
+reference_ratios <- apply(reference, 1, compute_FB_ratio,
+                          f_list = firmicutes_list,
+                          b_list = bacteroidetes_list)
+
+# Create percentile-based cutoffs (1–10 scale)
+FB_percentiles <- quantile(reference_ratios, probs = seq(0, 1, length.out = 11), na.rm = TRUE)
+
+# Function to scale ratio to 1–10
+scale_FB <- function(val) {
+  for (i in 1:10) {
+    if (val <= FB_percentiles[i + 1]) return(i)
+  }
+  return(10)
+}
+```
+
+```{r}
+#load reference data
+proteobacteria_list <- paste0("g__", tolower(readLines("GI_P_taxa.txt")))
+
+# Find genera common to both datasets and the list
+available_genera <- intersect(proteobacteria_list, colnames(reference))
+
+#calculating proteobacteria percentages
+reference_proteo <- reference %>%
+  select(all_of(available_genera)) %>%
+  rowSums(na.rm = TRUE)
+
+# Create percentile-based cutoffs (1–10 scale)
+percentiles <- quantile(reference_proteo, probs = seq(0, 1, length.out = 11), na.rm = TRUE)
+
+# Function to scale to 1–10
+scale_proteo <- function(val) {
+  for (i in 1:10) {
+    if (val <= percentiles[i + 1]) return(11 - i)
+  }
+  return(1)
+}
+
+```
+
+```{r}
+library(dplyr)
+library(readr)
+
+sample_file <- "sample.csv"
+sample_df <- read_csv(sample_file, show_col_types = FALSE)
+
+abund_vec <- as.numeric(sample_df[1, ])
+names(abund_vec) <- tolower(colnames(sample_df))
+
+# 1) Diversity Score (species richness) 
+div_raw   <- sum(abund_vec > 0, na.rm = TRUE)   # raw richness count
+div_score <- scale_percentile(div_raw)          # scaled 1–10
+
+# 2) Metabolic Balance (Firmicutes/Bacteroidetes) 
+f_b_ratio <- compute_FB_ratio(
+  abund_vec,
+  f_list = firmicutes_list,
+  b_list = bacteroidetes_list
+)                        # raw F/B ratio
+mb_score  <- ifelse(is.na(f_b_ratio), NA, scale_FB(f_b_ratio))  # scaled 1–10
+
+# 3) Gut Barrier Integrity (Proteobacteria)
+proteo_val   <- sum(abund_vec[names(abund_vec) %in% proteobacteria_list], na.rm = TRUE)  # raw proteo abundance
+total_abund  <- sum(abund_vec, na.rm = TRUE)
+proteo_pct   <- ifelse(total_abund > 0, 100 * proteo_val / total_abund, NA_real_)        # actual percentage
+gb_score     <- scale_proteo(proteo_val)    # scaled 1–10
+
+# === Collect results (raw + scaled) ===
+results <- tibble(
+  Sample                           = basename(sample_file),
+  Diversity_Richness_Raw           = div_raw,
+  Diversity_Score_Scaled_1to10     = div_score,
+  FB_Ratio_Raw                     = f_b_ratio,
+  Metabolic_Balance_Score_1to10    = mb_score,
+  Proteobacteria_Abundance_Raw     = proteo_val,
+  Proteobacteria_Percentage        = proteo_pct,
+  Gut_Barrier_Integrity_Score_1to10= gb_score
+)
+
+print(results)
+```
+
+
+```{r}
+#Differential taxa analysis
+library(dplyr)
+library(readr)
+library(stats)
+
+colnames(sample_df) <- tolower(colnames(sample_df))
+colnames(reference) <- tolower(colnames(reference))
+
+patient_genera <- setdiff(colnames(sample_df), c("sample", "id"))
+
+patient_abundance <- as.numeric(sample_df[1, patient_genera])
+names(patient_abundance) <- patient_genera
+filtered_genera <- patient_genera
+
+results <- data.frame(
+  Genus = character(),
+  Patient_Abundance = numeric(),
+  Reference_Mean = numeric(),
+  Reference_SD = numeric(),
+  T_Statistic = numeric(),
+  P_Value = numeric(),
+  Adjusted_P = numeric(),
+  Optimal_Lower_Bound = numeric(),
+  Optimal_Upper_Bound = numeric(),
+  stringsAsFactors = FALSE
+)
+
+for (genus in filtered_genera) {
+
+  if (genus %in% colnames(reference)) {
+    ref_vals <- reference[[genus]]
+    ref_vals <- ref_vals[!is.na(ref_vals)]
+  } else {
+    ref_vals <- rep(0, nrow(reference))
+  }
+
+  patient_val <- patient_abundance[genus]
+
+  if (length(unique(ref_vals)) <= 1) {
+    next
+  }
+
+  test <- t.test(ref_vals, mu = patient_val)
+
+  ci_halfwidth <- qt(0.975, df = length(ref_vals) - 1) * sd(ref_vals) / sqrt(length(ref_vals))
+  lower_bound <- mean(ref_vals) - ci_halfwidth
+  upper_bound <- mean(ref_vals) + ci_halfwidth
+
+  results <- rbind(results, data.frame(
+    Genus = genus,
+    Patient_Abundance = patient_val,
+    Reference_Mean = mean(ref_vals),
+    Reference_SD = sd(ref_vals),
+    T_Statistic = unname(test$statistic),
+    P_Value = test$p.value,
+    Adjusted_P = NA,
+    Optimal_Lower_Bound = lower_bound,
+    Optimal_Upper_Bound = upper_bound
+  ))
+}
+
+# Apply FDR correction
+results$Adjusted_P <- p.adjust(results$P_Value, method = "fdr")
+
+# Filter and sort
+significant_results <- results %>%
+  filter(Adjusted_P < 0.01 & abs(Patient_Abundance - Reference_Mean) > 1) %>%
+  arrange(Adjusted_P)
+
+print(significant_results)
+```
+
+ 
+```{r}
+#Krona Plot
+system("ktImportText sample_krona_input.txt -o sample.html")
+```

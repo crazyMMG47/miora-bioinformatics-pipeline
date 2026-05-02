@@ -1,0 +1,299 @@
+{
+  "faecalibacterium": {
+    "display_name": "Faecalibacterium",
+    "label": "beneficial",
+    "description_short": "a beneficial gut bacterium that produces butyrate to help reduce inflammation and support the intestinal barrier",
+    "interpretation_high": "Faecalibacterium is a beneficial gut bacterium. Higher levels are often linked to a healthy, fiber-rich diet and are associated with anti-inflammatory effects that help support the gut lining.",
+    "interpretation_low": "Faecalibacterium is a beneficial gut bacterium known for its butyrate production and anti-inflammatory effects. Lower levels have been associated with reduced gut barrier support and increased gut inflammation.",
+    "recommendation_high": "Because Faecalibacterium is considered beneficial, higher levels are generally positive. No changes are needed at this time.",
+    "recommendation_low": "Because Faecalibacterium is considered beneficial, lower levels are not typically favorable. Increasing dietary fiber from legumes, whole grains, and vegetables may help support its growth."
+  },
+  "roseburia": {
+    "display_name": "Roseburia",
+    "label": "beneficial",
+    "description_short": "a beneficial gut bacterium that ferments dietary fiber to produce butyrate, supporting gut barrier integrity",
+    "interpretation_high": "Roseburia is a beneficial gut bacterium known for its butyrate production. Higher levels are generally associated with a fiber-rich diet and a healthy gut environment.",
+    "interpretation_low": "Roseburia is a beneficial butyrate-producing bacterium. Lower levels may indicate reduced fiber intake and have been associated with decreased gut barrier support.",
+    "recommendation_high": "Because Roseburia is considered beneficial, higher levels are generally positive. Maintaining a fiber-rich diet will help sustain these levels.",
+    "recommendation_low": "Because Roseburia is considered beneficial, lower levels are not typically favorable. Increasing intake of fermentable fibers such as oats, legumes, and resistant starch may help raise levels."
+  },
+  "blautia": {
+    "display_name": "Blautia",
+    "label": "beneficial",
+    "description_short": "a short-chain fatty acid-producing gut bacterium linked to metabolic health and immune regulation",
+    "interpretation_high": "Blautia is a short-chain fatty acid-producing gut bacterium that has been linked to metabolic health in some studies but increased in certain metabolic disorders.",
+    "interpretation_low": "Blautia is a short-chain fatty acid-producing bacterium generally associated with metabolic health. Lower levels have been linked to reduced immune regulation.",
+    "recommendation_high": "Blautia at higher levels is generally associated with favorable metabolic outcomes. No changes are needed at this time.",
+    "recommendation_low": "Because Blautia plays a role in metabolic health, lower levels may warrant increasing dietary fiber and fermented food intake to support its growth."
+  },
+  "lachnospira": {
+    "display_name": "Lachnospira",
+    "label": "beneficial",
+    "description_short": "a beneficial gut bacterium that ferments dietary fiber to produce short-chain fatty acids that support gut health",
+    "interpretation_high": "Lachnospira is a beneficial gut bacterium that ferments dietary fiber to produce short-chain fatty acids. Higher levels are often associated with a plant-rich, fiber-forward dietary pattern.",
+    "interpretation_low": "Lachnospira is a beneficial fiber-fermenting bacterium. Lower levels may reflect reduced dietary fiber intake and decreased short-chain fatty acid production.",
+    "recommendation_high": "Because Lachnospira is considered beneficial, higher levels are generally positive. No changes are needed at this time.",
+    "recommendation_low": "Because Lachnospira is considered beneficial, lower levels are not typically favorable. Consuming more fiber-rich foods such as fruits, vegetables, and whole grains may help support its growth."
+  },
+  "anaerostipes": {
+    "display_name": "Anaerostipes",
+    "label": "beneficial",
+    "description_short": "a beneficial gut bacterium that produces butyrate to support gut health and reduce inflammation",
+    "interpretation_high": "Anaerostipes is considered a beneficial bacterium. Higher levels are often associated with fiber-rich dietary patterns.",
+    "interpretation_low": "Anaerostipes is a beneficial butyrate-producing bacterium. Lower levels have been associated with reduced gut health support.",
+    "recommendation_high": "Because Anaerostipes is considered beneficial, higher levels are generally positive. No changes are needed at this time.",
+    "recommendation_low": "Because Anaerostipes is considered beneficial, lower levels are not typically favorable. A fiber-rich diet may help support its growth."
+  },
+  "ruminococcus": {
+    "display_name": "Ruminococcus",
+    "label": "beneficial",
+    "description_short": "a beneficial gut bacterium that breaks down complex plant fibers and produces short-chain fatty acids",
+    "interpretation_high": "Ruminococcus is a beneficial fiber-degrading bacterium. Higher levels are often associated with a diet rich in plant foods and resistant starches.",
+    "interpretation_low": "Ruminococcus is a beneficial bacterium known for complex fiber digestion. Lower levels may indicate reduced fiber fermentation capacity.",
+    "recommendation_high": "Because Ruminococcus is considered beneficial, higher levels are generally positive. No changes are needed at this time.",
+    "recommendation_low": "Because Ruminococcus is considered beneficial, lower levels are not typically favorable. Increasing whole grains and resistant starch foods may help support its growth."
+  },
+  "akkermansia": {
+    "display_name": "Akkermansia",
+    "label": "beneficial",
+    "description_short": "a beneficial gut bacterium that supports mucus layer integrity and gut barrier function",
+    "interpretation_high": "Akkermansia is generally considered a beneficial bacterium. Higher levels are associated with a healthy gut mucus layer and have been linked to reduced inflammation and better metabolic health.",
+    "interpretation_low": "Akkermansia is generally considered a beneficial bacterium. Lower levels are associated with reduced mucus layer integrity and may be linked to increased gut permeability.",
+    "recommendation_high": "Because Akkermansia is considered beneficial, higher levels are generally positive. No changes are needed at this time.",
+    "recommendation_low": "Because Akkermansia is considered beneficial, lower levels are not typically favorable. Polyphenol-rich foods such as cranberries, pomegranates, and grapes, and Akkermansia-specific supplements, may support its growth."
+  },
+  "bifidobacterium": {
+    "display_name": "Bifidobacterium",
+    "label": "beneficial",
+    "description_short": "a probiotic-like gut bacterium associated with immune support and a healthy gut microbiome",
+    "interpretation_high": "Bifidobacterium is generally considered a beneficial bacterium. Higher levels may indicate increased intake of probiotics or good gut health.",
+    "interpretation_low": "Bifidobacterium is generally considered a beneficial bacterium. Lower levels are not favorable and may be associated with reduced immune and gut health support.",
+    "recommendation_high": "Because Bifidobacterium is considered beneficial, higher levels are generally positive. No changes are needed at this time.",
+    "recommendation_low": "Because Bifidobacterium is considered beneficial, lower levels are not favorable. Research suggests increasing probiotic intake or fermented foods such as kombucha, kefir, or yogurt may help raise levels."
+  },
+  "butyrivibrio": {
+    "display_name": "Butyrivibrio",
+    "label": "beneficial",
+    "description_short": "a fiber-fermenting gut bacterium that produces butyrate to support gut health",
+    "interpretation_high": "Butyrivibrio is a beneficial butyrate-producing bacterium. Higher levels are typically associated with a fiber-rich dietary pattern and improved gut health.",
+    "interpretation_low": "Butyrivibrio is a beneficial butyrate-producing bacterium. Lower levels may reflect reduced dietary fiber intake.",
+    "recommendation_high": "Because Butyrivibrio is considered beneficial, higher levels are generally positive. No changes are needed at this time.",
+    "recommendation_low": "Because Butyrivibrio is considered beneficial, lower levels are not typically favorable. A diet rich in fermentable fibers may help support its growth."
+  },
+  "gordonibacter": {
+    "display_name": "Gordonibacter",
+    "label": "beneficial",
+    "description_short": "a beneficial gut bacterium involved in polyphenol metabolism and antioxidant production",
+    "interpretation_high": "Gordonibacter is a beneficial bacterium associated with polyphenol metabolism. Higher levels may reflect a polyphenol-rich dietary pattern including berries, tea, and olive oil.",
+    "interpretation_low": "Gordonibacter is a beneficial bacterium involved in metabolizing dietary polyphenols. Lower levels may indicate reduced polyphenol intake.",
+    "recommendation_high": "Because Gordonibacter is considered beneficial, higher levels are generally positive. No changes are needed at this time.",
+    "recommendation_low": "Because Gordonibacter is considered beneficial, lower levels are not typically favorable. Consuming polyphenol-rich foods such as berries, green tea, and extra virgin olive oil may help support its growth."
+  },
+  "odoribacter": {
+    "display_name": "Odoribacter",
+    "label": "beneficial",
+    "description_short": "a beneficial gut bacterium associated with short-chain fatty acid production and a balanced gut environment",
+    "interpretation_high": "Odoribacter is generally considered a beneficial bacterium associated with short-chain fatty acid production. Higher levels may reflect a healthy gut environment.",
+    "interpretation_low": "Odoribacter is a beneficial bacterium associated with gut health. Lower levels may be associated with reduced microbial diversity.",
+    "recommendation_high": "Because Odoribacter is considered beneficial, higher levels are generally positive. No changes are needed at this time.",
+    "recommendation_low": "Because Odoribacter is considered beneficial, lower levels are not typically favorable. A diverse, fiber-rich diet may help support its growth."
+  },
+  "lactobacillus": {
+    "display_name": "Lactobacillus",
+    "label": "beneficial",
+    "description_short": "a well-known probiotic bacterium that supports gut barrier function and immune health",
+    "interpretation_high": "Lactobacillus is a well-known probiotic bacterium. Higher levels are often associated with fermented food consumption and a healthy gut environment.",
+    "interpretation_low": "Lactobacillus is a probiotic bacterium important for gut health. Lower levels may indicate reduced probiotic intake or a less favorable gut environment.",
+    "recommendation_high": "Because Lactobacillus is considered beneficial, higher levels are generally positive. No changes are needed at this time.",
+    "recommendation_low": "Because Lactobacillus is considered beneficial, lower levels are not typically favorable. Consuming fermented foods such as yogurt, kefir, and sauerkraut or taking a probiotic supplement may help raise levels."
+  },
+  "agathobacter": {
+    "display_name": "Agathobacter",
+    "label": "beneficial",
+    "description_short": "a beneficial butyrate-producing gut bacterium related to Roseburia that supports gut barrier health",
+    "interpretation_high": "Agathobacter is a beneficial butyrate-producing bacterium closely related to Roseburia. Higher levels are often seen with fiber-rich dietary patterns and are associated with a healthy gut environment.",
+    "interpretation_low": "Agathobacter is a beneficial butyrate-producing gut bacterium. Lower levels may be associated with reduced fiber intake and decreased short-chain fatty acid production.",
+    "recommendation_high": "Because Agathobacter is considered beneficial, higher levels are generally positive. No changes are needed at this time.",
+    "recommendation_low": "Because Agathobacter is considered beneficial, lower levels are not typically favorable. Increasing intake of dietary fiber from whole grains, legumes, and vegetables may help support its growth."
+  },
+  "bacteroides": {
+    "display_name": "Bacteroides",
+    "label": "neutral",
+    "description_short": "a common gut bacterium that helps break down complex carbohydrates but has been linked to high fat and high sugar dietary patterns",
+    "interpretation_high": "Bacteroides is a common gut bacterium. Higher levels are often linked to high fat and high sugar Westernized dietary patterns.",
+    "interpretation_low": "Bacteroides is a common gut bacterium that helps break down complex carbohydrates and support normal gut function. Lower levels are generally positive.",
+    "recommendation_high": "Because higher levels of Bacteroides are linked to high fat and high sugar Westernized diets, lower levels are generally positive. No changes are needed at this time.",
+    "recommendation_low": "Lower levels of Bacteroides are generally considered favorable. No changes are needed at this time."
+  },
+  "parabacteroides": {
+    "display_name": "Parabacteroides",
+    "label": "neutral",
+    "description_short": "a common gut bacterium involved in carbohydrate fermentation that plays a mixed role in gut health",
+    "interpretation_high": "Parabacteroides is a common gut bacterium involved in carbohydrate fermentation. Higher levels are typically within normal variation.",
+    "interpretation_low": "Parabacteroides is a common gut bacterium. Lower levels are generally within normal variation.",
+    "recommendation_high": "Parabacteroides at these levels is generally within normal variation. No changes are needed at this time.",
+    "recommendation_low": "Parabacteroides at these levels is generally within normal variation. No changes are needed at this time."
+  },
+  "alistipes": {
+    "display_name": "Alistipes",
+    "label": "neutral",
+    "description_short": "a gut bacterium that has been linked to both metabolic benefits and certain inflammatory conditions",
+    "interpretation_high": "Alistipes is a gut bacterium that has been linked to both metabolic benefits and certain inflammatory conditions. Higher levels have been associated with high-protein dietary patterns.",
+    "interpretation_low": "Alistipes is a gut bacterium with mixed associations. Lower levels are generally within normal variation.",
+    "recommendation_high": "Alistipes at higher levels has been linked to high-protein dietary patterns. Balancing protein with fiber-rich foods is advisable.",
+    "recommendation_low": "Lower levels of Alistipes are generally within normal variation. No changes are needed at this time."
+  },
+  "prevotella": {
+    "display_name": "Prevotella",
+    "label": "neutral",
+    "description_short": "a common gut bacterium associated with plant-based diets and fiber metabolism, with context-dependent health associations",
+    "interpretation_high": "Prevotella is a common gut bacterium often elevated in individuals consuming plant-based, high-fiber diets. However, certain Prevotella species (notably P. copri) have been linked to inflammatory conditions in susceptible individuals, including rheumatoid arthritis and some forms of IBD.",
+    "interpretation_low": "Prevotella is a common gut bacterium with variable health associations. Lower levels are generally within normal variation, particularly in individuals following a Western dietary pattern.",
+    "recommendation_high": "Because Prevotella associations are context-dependent, no blanket changes are needed. If you have an inflammatory condition, discussing Prevotella levels with your healthcare provider is advisable.",
+    "recommendation_low": "Lower levels of Prevotella are generally within normal variation. No changes are needed at this time."
+  },
+  "mediterraneibacter": {
+    "display_name": "Mediterraneibacter",
+    "label": "neutral",
+    "description_short": "a gut bacterium formerly classified as Ruminococcus; includes species with mixed health associations",
+    "interpretation_high": "Mediterraneibacter (formerly Ruminococcus gnavus and R. torques) is a gut bacterium with mixed health associations. Certain species in this genus can degrade mucin, and higher levels have been associated with IBD flares in some research. At moderate levels it is within normal variation.",
+    "interpretation_low": "Mediterraneibacter at lower levels is generally within normal variation for healthy individuals.",
+    "recommendation_high": "Because some Mediterraneibacter species have been linked to mucin degradation and gut inflammation, a fiber-rich anti-inflammatory diet and reduced intake of ultra-processed foods may help support gut balance.",
+    "recommendation_low": "Lower levels of Mediterraneibacter are generally within normal variation. No changes are needed at this time."
+  },
+  "collinsella": {
+    "display_name": "Collinsella",
+    "label": "neutral",
+    "description_short": "a gut bacterium involved in bile acid metabolism with mixed associations in gut health research",
+    "interpretation_high": "Collinsella is a gut bacterium involved in bile acid metabolism. Higher levels have been associated with increased intestinal permeability in some studies.",
+    "interpretation_low": "Collinsella is a gut bacterium with mixed associations. Lower levels are generally within normal variation.",
+    "recommendation_high": "Because higher levels of Collinsella have been associated with increased intestinal permeability, a diet rich in fiber and polyphenols may help balance gut composition.",
+    "recommendation_low": "Lower levels of Collinsella are generally within normal variation. No changes are needed at this time."
+  },
+  "adlercreutzia": {
+    "display_name": "Adlercreutzia",
+    "label": "neutral",
+    "description_short": "a gut bacterium involved in estrogen and polyphenol metabolism",
+    "interpretation_high": "Adlercreutzia is a gut bacterium involved in polyphenol and estrogen metabolism. Higher levels are often seen in individuals with high polyphenol intake.",
+    "interpretation_low": "Adlercreutzia is a gut bacterium involved in polyphenol metabolism. Lower levels are within normal variation for most individuals.",
+    "recommendation_high": "Adlercreutzia at higher levels is generally within normal variation. No changes are needed at this time.",
+    "recommendation_low": "Lower levels of Adlercreutzia are generally within normal variation. No changes are needed at this time."
+  },
+  "barnesiella": {
+    "display_name": "Barnesiella",
+    "label": "neutral",
+    "description_short": "a gut bacterium found in the Bacteroidota phylum with limited current research on its health associations",
+    "interpretation_high": "Barnesiella is a gut bacterium in the Bacteroidota phylum. Higher levels are within normal variation.",
+    "interpretation_low": "Barnesiella is a gut bacterium in the Bacteroidota phylum. Lower levels are within normal variation.",
+    "recommendation_high": "Barnesiella at these levels is generally within normal variation. No changes are needed at this time.",
+    "recommendation_low": "Barnesiella at these levels is generally within normal variation. No changes are needed at this time."
+  },
+  "paraprevotella": {
+    "display_name": "Paraprevotella",
+    "label": "neutral",
+    "description_short": "a gut bacterium related to Prevotella with associations to fiber metabolism",
+    "interpretation_high": "Paraprevotella is a gut bacterium with limited current research. Higher levels are within normal variation.",
+    "interpretation_low": "Paraprevotella is a gut bacterium with limited current research. Lower levels are within normal variation.",
+    "recommendation_high": "Paraprevotella at these levels is generally within normal variation. No changes are needed at this time.",
+    "recommendation_low": "Paraprevotella at these levels is generally within normal variation. No changes are needed at this time."
+  },
+  "streptococcus": {
+    "display_name": "Streptococcus",
+    "label": "neutral",
+    "description_short": "a genus of bacteria with both commensal and pathogenic species; gut strains are generally low-abundance commensals",
+    "interpretation_high": "Streptococcus in the gut includes both commensal and pathogenic species. Higher levels of certain gut Streptococcus species may indicate dietary patterns high in simple sugars.",
+    "interpretation_low": "Streptococcus in the gut at lower levels is within normal variation for most individuals.",
+    "recommendation_high": "Because higher levels of Streptococcus may be associated with high sugar diets, reducing simple sugar intake and increasing fiber may help balance gut composition.",
+    "recommendation_low": "Lower levels of Streptococcus are generally within normal variation. No changes are needed at this time."
+  },
+  "lactococcus": {
+    "display_name": "Lactococcus",
+    "label": "neutral",
+    "description_short": "a lactic acid bacterium commonly used in dairy fermentation; gut presence is typically transient",
+    "interpretation_high": "Lactococcus is a lactic acid bacterium commonly found in fermented foods. Its presence in the gut is often transient and diet-related.",
+    "interpretation_low": "Lactococcus in the gut at lower levels is within normal variation.",
+    "recommendation_high": "Lactococcus at these levels is generally within normal variation. No changes are needed at this time.",
+    "recommendation_low": "Lower levels of Lactococcus are generally within normal variation. No changes are needed at this time."
+  },
+  "enterocloster": {
+    "display_name": "Enterocloster",
+    "label": "neutral",
+    "description_short": "a gut bacterium in the Firmicutes phylum involved in carbohydrate and amino acid metabolism",
+    "interpretation_high": "Enterocloster is a Firmicutes gut bacterium formerly classified within Clostridium cluster XIVa. Higher levels are generally within normal variation for gut commensals.",
+    "interpretation_low": "Enterocloster is a gut commensal with limited specific research. Lower levels are generally within normal variation.",
+    "recommendation_high": "Enterocloster at these levels is generally within normal variation. No changes are needed at this time.",
+    "recommendation_low": "Lower levels of Enterocloster are generally within normal variation. No changes are needed at this time."
+  },
+  "eggerthella": {
+    "display_name": "Eggerthella",
+    "label": "neutral",
+    "description_short": "a gut bacterium involved in bile acid and polyphenol metabolism with mixed health associations",
+    "interpretation_high": "Eggerthella is a gut bacterium involved in secondary bile acid metabolism. Higher levels have been associated with certain inflammatory bowel conditions in some studies.",
+    "interpretation_low": "Eggerthella is a gut bacterium with mixed health associations. Lower levels are generally within normal variation.",
+    "recommendation_high": "Because higher levels of Eggerthella have been associated with inflammatory conditions in some research, a fiber-rich anti-inflammatory diet may help balance gut composition.",
+    "recommendation_low": "Lower levels of Eggerthella are generally within normal variation. No changes are needed at this time."
+  },
+  "photobacterium": {
+    "display_name": "Photobacterium",
+    "label": "neutral",
+    "description_short": "a gut bacterium from the Proteobacteria phylum; typically low-abundance with limited gut health research",
+    "interpretation_high": "Photobacterium is a member of the Proteobacteria phylum. Higher levels in the gut are atypical and may warrant monitoring, as Proteobacteria elevation is sometimes associated with gut dysbiosis.",
+    "interpretation_low": "Photobacterium is a Proteobacteria member typically found at very low levels in the gut. Lower levels are within normal variation.",
+    "recommendation_high": "Because elevated Proteobacteria like Photobacterium may be associated with gut dysbiosis, a fiber-rich diet and reduced processed food intake may help restore microbial balance.",
+    "recommendation_low": "Lower levels of Photobacterium are generally within normal variation. No changes are needed at this time."
+  },
+  "acidaminococcus": {
+    "display_name": "Acidaminococcus",
+    "label": "neutral",
+    "description_short": "a gut bacterium in the Firmicutes phylum that ferments amino acids and produces butyrate",
+    "interpretation_high": "Acidaminococcus is a gut bacterium in the Firmicutes phylum (class Negativicutes) that ferments amino acids and is involved in fatty acid production. Higher levels are within normal variation.",
+    "interpretation_low": "Acidaminococcus is a gut bacterium with limited current research. Lower levels are within normal variation.",
+    "recommendation_high": "Acidaminococcus at these levels is generally within normal variation. No changes are needed at this time.",
+    "recommendation_low": "Lower levels of Acidaminococcus are generally within normal variation. No changes are needed at this time."
+  },
+  "parasutterella": {
+    "display_name": "Parasutterella",
+    "label": "disruptive",
+    "description_short": "a gut bacterium associated with gut inflammation and dysbiosis when elevated",
+    "interpretation_high": "Parasutterella is generally considered a disruptive bacterium. Higher levels have been associated with gut inflammation and increased intestinal permeability in some studies.",
+    "interpretation_low": "Parasutterella at lower levels is generally within the expected healthy range.",
+    "recommendation_high": "Research suggests that a low carbohydrate diet and increased fiber intake may help reduce Parasutterella levels and lower gut inflammation.",
+    "recommendation_low": "Lower levels of Parasutterella are generally favorable. No changes are needed at this time."
+  },
+  "escherichia": {
+    "display_name": "Escherichia",
+    "label": "disruptive",
+    "description_short": "a gut bacterium that includes commensal and pathogenic strains; elevated levels may indicate gut dysbiosis",
+    "interpretation_high": "Escherichia includes both commensal and pathogenic strains. Higher levels in the gut microbiome are often associated with gut dysbiosis and increased intestinal inflammation.",
+    "interpretation_low": "Escherichia at lower levels is within normal variation for healthy individuals.",
+    "recommendation_high": "Because higher levels of Escherichia may indicate gut dysbiosis, reducing processed food intake, increasing dietary fiber, and ensuring adequate hydration are advisable steps.",
+    "recommendation_low": "Lower levels of Escherichia are generally favorable. No changes are needed at this time."
+  },
+  "finegoldia": {
+    "display_name": "Finegoldia",
+    "label": "disruptive",
+    "description_short": "an opportunistic bacterium typically associated with infection and inflammation when present above low levels in the gut",
+    "interpretation_high": "Finegoldia is typically an opportunistic bacterium. Higher levels in the gut may be associated with disrupted microbial balance and inflammatory conditions.",
+    "interpretation_low": "Finegoldia at lower levels is generally within normal variation.",
+    "recommendation_high": "Because higher levels of Finegoldia may be associated with gut dysbiosis, increasing probiotic and fiber intake may help restore microbial balance.",
+    "recommendation_low": "Lower levels of Finegoldia are generally favorable. No changes are needed at this time."
+  },
+  "anaerococcus": {
+    "display_name": "Anaerococcus",
+    "label": "disruptive",
+    "description_short": "an opportunistic bacterium that is typically low in a healthy gut and associated with inflammatory conditions when elevated",
+    "interpretation_high": "Anaerococcus is an opportunistic bacterium more commonly associated with skin and soft tissue environments. Higher levels in the gut may reflect disrupted microbial balance.",
+    "interpretation_low": "Anaerococcus at lower levels is within normal variation for healthy individuals.",
+    "recommendation_high": "Because higher levels of Anaerococcus may indicate disrupted gut balance, increasing probiotic food consumption and dietary fiber intake may help restore microbial equilibrium.",
+    "recommendation_low": "Lower levels of Anaerococcus are generally favorable. No changes are needed at this time."
+  },
+  "fusobacterium": {
+    "display_name": "Fusobacterium",
+    "label": "disruptive",
+    "description_short": "a generally disruptive gut bacterium associated with inflammation and increased colorectal cancer risk at higher levels",
+    "interpretation_high": "Fusobacterium is generally considered a disruptive gut bacterium. Higher levels have been associated with colorectal inflammation and an increased risk of colorectal cancer, particularly through Fusobacterium nucleatum.",
+    "interpretation_low": "Fusobacterium at lower levels is within normal variation for healthy individuals.",
+    "recommendation_high": "Because higher levels of Fusobacterium are associated with inflammation and colorectal cancer risk, reducing red meat intake, increasing fiber consumption, and improving oral hygiene (a primary reservoir) are advisable steps.",
+    "recommendation_low": "Lower levels of Fusobacterium are generally favorable. No changes are needed at this time."
+  }
+}

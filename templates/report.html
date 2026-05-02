@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  /* ── Poppins font (fetched by WeasyPrint; falls back to Arial if offline) ── */
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap');
+
+  /* ── Reset ────────────────────────────────────────────────────────────────── */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "Poppins", Arial, sans-serif;
+    color: #2C2C2C;
+    background: white;
+    font-size: 10.5pt;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* ── Page layout (WeasyPrint) ─────────────────────────────────────────────── */
+  @page { size: letter; margin: 0; }
+
+  .page {
+    width: 8.5in;
+    min-height: 11in;
+    padding: 0.55in 0.65in 0.6in 0.65in;
+    position: relative;
+    page-break-after: always;
+    overflow: hidden;
+  }
+  .page:last-child { page-break-after: avoid; }
+
+  /* ── Running header (all pages except cover) ─────────────────────────────── */
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1.5px solid #EEEEEE;
+    padding-bottom: 9px;
+    margin-bottom: 24px;
+  }
+  .page-header .logo-small img { height: 26px; width: auto; display: block; }
+  .page-header .patient-line   { font-size: 8pt; color: #666; font-weight: 400; }
+  .page-header .patient-line strong { color: #1A1A1A; font-weight: 600; }
+
+  /* ── Footer ───────────────────────────────────────────────────────────────── */
+  .page-footer {
+    position: absolute;
+    bottom: 0.32in;
+    left: 0.65in;
+    right: 0.65in;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #EEEEEE;
+    padding-top: 6px;
+    font-size: 7pt;
+    color: #999;
+    font-weight: 400;
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════════
+     PAGE 1 — COVER
+  ════════════════════════════════════════════════════════════════════════════ */
+  .cover-accent-top {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 0.38in;
+    background: linear-gradient(135deg, #1A1A1A 0%, #3A3A3A 100%);
+  }
+  .cover-deco-circle-1 {
+    position: absolute; top: -0.3in; right: -0.4in;
+    width: 3.4in; height: 3.4in; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,168,75,0.10), rgba(200,168,75,0.03));
+    border: 1px solid rgba(200,168,75,0.18);
+  }
+  .cover-deco-circle-2 {
+    position: absolute; bottom: 2.8in; right: 0.3in;
+    width: 1.2in; height: 1.2in; border-radius: 50%;
+    background: rgba(91,168,160,0.09);
+    border: 1px solid rgba(91,168,160,0.22);
+  }
+  .cover-deco-circle-3 {
+    position: absolute; bottom: 1.1in; left: -0.25in;
+    width: 0.9in; height: 0.9in; border-radius: 50%;
+    background: rgba(200,168,75,0.09);
+    border: 1px solid rgba(200,168,75,0.18);
+  }
+
+  .cover-logo { margin-top: 0.55in; margin-bottom: 0.38in; }
+  .cover-logo img { height: 48px; width: auto; display: block; }
+
+  .cover-eyebrow {
+    font-size: 9pt;
+    font-weight: 600;
+    color: #C8A84B;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .cover-title-light {
+    font-size: 27pt;
+    font-weight: 300;
+    color: #2C2C2C;
+    line-height: 1.1;
+  }
+  .cover-title-bold {
+    font-size: 29pt;
+    font-weight: 700;
+    color: #1A1A1A;
+    line-height: 1.1;
+    margin-bottom: 0.3in;
+  }
+
+  .patient-info-box {
+    border: 1.5px solid #E8E8E8;
+    border-radius: 12px;
+    padding: 20px 26px;
+    margin-bottom: 0.32in;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    background: #FAFAFA;
+  }
+  .info-cell { width: 33%; padding: 7px 0; }
+  .info-label { font-size: 7.5pt; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .info-value { font-size: 10pt; font-weight: 600; color: #1A1A1A; margin-top: 2px; }
+
+  .cover-divider {
+    border: none;
+    border-top: 1px solid #E8E8E8;
+    margin: 0.2in 0;
+  }
+
+  .section-heading {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #1A1A1A;
+    margin-bottom: 6px;
+  }
+  .section-body {
+    font-size: 9pt;
+    color: #555;
+    line-height: 1.65;
+    margin-bottom: 16px;
+    font-weight: 400;
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════════
+     PAGE 2 — SCORES
+  ════════════════════════════════════════════════════════════════════════════ */
+  .page-title {
+    font-size: 19pt;
+    font-weight: 700;
+    color: #1A1A1A;
+    margin-bottom: 0.28in;
+  }
+
+  .score-block {
+    display: flex;
+    align-items: flex-start;
+    padding: 18px 0;
+    border-bottom: 1px solid #F0F0F0;
+    gap: 0.28in;
+  }
+  .score-block:last-child { border-bottom: none; }
+  .score-text  { flex: 1; }
+  .score-text h3 {
+    font-size: 12pt;
+    font-weight: 700;
+    color: #1A1A1A;
+    margin-bottom: 8px;
+  }
+  .score-text p {
+    font-size: 9pt;
+    color: #555;
+    line-height: 1.65;
+    max-width: 4.6in;
+    font-weight: 400;
+  }
+  .score-text p + p { margin-top: 6px; }
+  .score-text strong { font-weight: 600; color: #1A1A1A; }
+
+  .score-gauge { flex-shrink: 0; text-align: center; padding-top: 2px; }
+
+  .gauge-label {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 2px 12px;
+    border-radius: 20px;
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .gauge-label.strong        { background: #EBF2E4; color: #3E6020; }
+  .gauge-label.within-range  { background: #F6EDD4; color: #7A5C18; }
+  .gauge-label.needs-support { background: #FCE9E9; color: #8B1F1F; }
+
+  /* ════════════════════════════════════════════════════════════════════════════
+     DIFFERENTIAL BACTERIA PAGES
+  ════════════════════════════════════════════════════════════════════════════ */
+  .diff-page-title    { font-size: 17pt; font-weight: 700; margin-bottom: 3px; }
+  .diff-page-subtitle { font-size: 8.5pt; color: #777; margin-bottom: 0.22in; font-weight: 400; }
+
+  .diff-card {
+    border: 1.5px solid #E8E8E8;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .diff-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 18px;
+    background: #FAFAFA;
+    border-bottom: 1px solid #F0F0F0;
+  }
+  .bacteria-name {
+    font-size: 13.5pt;
+    font-weight: 600;
+    color: #1A1A1A;
+    font-style: italic;
+  }
+  .card-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .abundance-info { font-size: 9pt; color: #555; }
+  .abundance-info strong { font-size: 11pt; font-weight: 700; color: #1A1A1A; }
+
+  .status-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .status-badge.strong        { background: #5E7A4A; color: white; }
+  .status-badge.within-range  { background: #C8A84B; color: white; }
+  .status-badge.needs-support { background: #CC5A5A; color: white; }
+
+  .diff-card-body { display: flex; }
+
+  .diff-bar-section {
+    width: 1.75in;
+    padding: 14px 16px 12px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    border-right: 1px solid #F0F0F0;
+    flex-shrink: 0;
+    background: #FDFDFD;
+  }
+  .bar-wrapper { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar-container { position: relative; width: 44px; height: 84px; display: flex; align-items: flex-end; }
+  .bar {
+    width: 44px;
+    border-radius: 4px 4px 0 0;
+    min-height: 4px;
+  }
+  .bar.you-beneficial { background: linear-gradient(180deg, #8BB86A, #6A9A4A); }
+  .bar.you-disruptive { background: linear-gradient(180deg, #E07070, #CC5050); }
+  .bar.you-neutral    { background: linear-gradient(180deg, #D4B055, #C09040); }
+  .bar.ref            { background: #DDDDDD; }
+  .bar-label { font-size: 7pt; color: #999; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+  .bar-pct {
+    position: absolute;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #1A1A1A;
+    line-height: 1;
+  }
+
+  .diff-text-section { flex: 1; padding: 14px 18px 12px; }
+
+  .diff-interp-label {
+    font-size: 8pt;
+    font-weight: 700;
+    color: #555;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .diff-interp-label::before { content: "ⓘ"; color: #AAAAAA; font-weight: 400; font-size: 9pt; }
+
+  .diff-action-label {
+    font-size: 8pt;
+    font-weight: 700;
+    color: #555;
+    margin-top: 9px;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .diff-action-label::before { content: "✦"; color: #C8A84B; font-weight: 400; font-size: 8pt; }
+
+  .diff-body-text { font-size: 8.5pt; color: #555; line-height: 1.6; font-weight: 400; }
+
+  /* ════════════════════════════════════════════════════════════════════════════
+     MICROBIAL PROFILE PAGE
+  ════════════════════════════════════════════════════════════════════════════ */
+  .profile-stats { display: flex; gap: 14px; margin-bottom: 0.16in; }
+  .stat-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    flex: 1;
+  }
+  .stat-box.teal { background: #E6F3F2; }
+  .stat-box.pink { background: #FAE9EC; }
+  .stat-icon { font-size: 18pt; }
+  .stat-number { font-size: 20pt; font-weight: 700; line-height: 1; color: #1A1A1A; }
+  .stat-label  { font-size: 7.5pt; color: #666; font-weight: 400; margin-top: 2px; }
+
+  .top10-chart-img {
+    width: 100%;
+    max-height: 2.6in;
+    object-fit: contain;
+    margin-bottom: 0.12in;
+  }
+
+  .top10-table { width: 100%; border-collapse: collapse; }
+  .top10-table tr { border-bottom: 1px solid #F2F2F2; }
+  .top10-table td { padding: 4px 4px; font-size: 8pt; vertical-align: middle; }
+  .top10-table td:first-child { width: 22px; }
+
+  .top10-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .top10-dot.beneficial { background: #7A9B5C; }
+  .top10-dot.disruptive { background: #CC5A5A; }
+  .top10-dot.neutral    { background: #C8A84B; }
+  .top10-name { font-weight: 600; font-size: 8.5pt; font-style: italic; }
+  .top10-desc { color: #666; font-size: 8pt; }
+
+  /* ════════════════════════════════════════════════════════════════════════════
+     COMPLETE BREAKDOWN PAGES
+  ════════════════════════════════════════════════════════════════════════════ */
+  .phylum-section { margin-bottom: 18px; }
+  .phylum-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+  }
+  .phylum-badge {
+    display: inline-block;
+    padding: 3px 14px;
+    border-radius: 20px;
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #2C2000;
+    letter-spacing: 0.2px;
+  }
+  .phylum-pct { font-size: 9pt; color: #777; font-weight: 400; }
+
+  .genus-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    border-bottom: 1px solid #F0F0F0;
+    padding-bottom: 12px;
+  }
+  .genus-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #F7F7F7;
+    border-radius: 6px;
+    padding: 4px 11px;
+    min-width: 1.35in;
+    gap: 10px;
+  }
+  .genus-item-name { font-size: 8.5pt; color: #333; font-style: italic; font-weight: 400; }
+  .genus-item-pct  { font-size: 8.5pt; font-weight: 700; color: #1A1A1A; }
+
+  /* ════════════════════════════════════════════════════════════════════════════
+     COMPOSITION SNAPSHOT PAGE
+  ════════════════════════════════════════════════════════════════════════════ */
+  .composition-img {
+    width: 100%;
+    max-height: 6.6in;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .composition-placeholder {
+    width: 100%;
+    height: 5.5in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #F7F7F7;
+    border: 1.5px dashed #DDDDDD;
+    border-radius: 10px;
+    color: #AAAAAA;
+    font-size: 10pt;
+    font-weight: 400;
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════════
+     INTERPRETATION PAGE
+  ════════════════════════════════════════════════════════════════════════════ */
+  .interp-box {
+    background: #F4F9F4;
+    border: 1px solid #CCDEC4;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 0.22in;
+  }
+  .interp-box p { font-size: 9.5pt; line-height: 1.7; color: #2C2C2C; font-weight: 400; }
+  .interp-box p + p { margin-top: 9px; }
+
+  .followup-box {
+    border: 1.5px solid #E8E8E8;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 0.18in;
+    background: #FAFAFA;
+  }
+  .followup-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #F0F0F0;
+  }
+  .followup-item:last-child { border-bottom: none; }
+  .followup-icon  { font-size: 14pt; flex-shrink: 0; }
+  .followup-title { font-size: 9.5pt; font-weight: 700; margin-bottom: 2px; color: #1A1A1A; }
+  .followup-body  { font-size: 8.5pt; color: #666; line-height: 1.55; }
+  .followup-body a { color: #5BA8A0; text-decoration: none; }
+
+  .disclaimer { font-size: 7.5pt; color: #888; line-height: 1.55; font-weight: 400; }
+  .disclaimer strong { color: #555; font-weight: 600; }
+
+  /* ── Utility ──────────────────────────────────────────────────────────────── */
+  .mt-sm { margin-top: 7px; }
+  .mb-sm { margin-bottom: 7px; }
+  .sub-title { font-size: 8.5pt; color: #777; font-weight: 400; margin-bottom: 0.22in; }
+
+</style>
+</head>
+<body>
+
+{# ── Pre-compute pagination ──────────────────────────────────────────────── #}
+{% set diff_page_count  = ((significant_bacteria | length + 2) // 3) if significant_bacteria else 0 %}
+{# total: cover + scores + diff_pages + profile + composition + interpretation #}
+{% set total_pages = 5 + diff_page_count %}
+
+{# ════════════════════════════════ PAGE 1 — COVER ═══════════════════════════ #}
+<div class="page" id="cover">
+
+  <div class="cover-accent-top"></div>
+  <div class="cover-deco-circle-1"></div>
+  <div class="cover-deco-circle-2"></div>
+  <div class="cover-deco-circle-3"></div>
+
+  <div class="cover-logo">
+    {% if logo_uri %}<img src="{{ logo_uri }}" alt="Miora Health">{% endif %}
+  </div>
+
+  <div class="cover-eyebrow">Miora Health</div>
+  <div class="cover-title-light">Gut Microbiome</div>
+  <div class="cover-title-bold">Health Report</div>
+
+  <div class="patient-info-box">
+    <div class="info-cell">
+      <div class="info-label">Patient</div>
+      <div class="info-value">{{ patient.name }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="info-label">Date of Birth</div>
+      <div class="info-value">{{ patient.dob }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="info-label">Gender</div>
+      <div class="info-value">{{ patient.gender }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="info-label">Activation Code</div>
+      <div class="info-value">{{ patient.activation_code }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="info-label">Report Date</div>
+      <div class="info-value">{{ patient.report_date }}</div>
+    </div>
+    <div class="info-cell">
+      <div class="info-label">Provider</div>
+      <div class="info-value">{{ patient.provider }}</div>
+    </div>
+  </div>
+
+  <hr class="cover-divider">
+
+  <div class="section-heading">About this test</div>
+  <div class="section-body">The gut microbiome plays a vital role in digestion, immunity, and overall health. A disrupted gut microbiome can lead to various digestive issues. Miora's gut microbiome test provides key evaluation of your microbiome, and offers personalized recommendations to enhance your microbiome health.</div>
+
+  <div class="section-heading">About Miora Health</div>
+  <div class="section-body">Miora Health is a biotechnology company using microbiome science and AI to set a new standard of care. Miora develops at-home, non-invasive tests powered by next-generation sequencing and proprietary AI models that reveal insight not available through traditional testing across pregnancy risk, gut health, and vaginal health. Our platform provides clinically relevant insights and personalized, evidence-based guidance to support informed decisions for both patients and clinicians.</div>
+
+  <div class="section-heading">About our Technology</div>
+  <div class="section-body">Our testing uses whole genome sequencing, which analyzes the complete DNA of microorganisms in your sample to identify bacteria at the species level. Unlike traditional methods that capture only a partial picture, this approach detects the full range of bacteria present in your microbiome and provides a detailed view of its composition and diversity.</div>
+
+  <div class="page-footer">
+    <span>Lab Director: {{ patient.lab_director }} &bull; CLIA ID: {{ patient.clia_id }}</span>
+    <span>1 / {{ total_pages }}</span>
+  </div>
+</div>
+
+{# ════════════════════════════════ PAGE 2 — SCORES ══════════════════════════ #}
+<div class="page" id="scores">
+  <div class="page-header">
+    <div class="logo-small">{% if logo_uri %}<img src="{{ logo_uri }}" alt="Miora Health">{% endif %}</div>
+    <div class="patient-line">Patient: <strong>{{ patient.name }}</strong> &nbsp; Activation Code: <strong>{{ patient.activation_code }}</strong></div>
+  </div>
+
+  <div class="page-title">Your Microbiome Scores</div>
+
+  {# ── Diversity ── #}
+  {% set d = scores.diversity %}
+  <div class="score-block">
+    <div class="score-text">
+      <h3>Microbiome Diversity Score</h3>
+      <p>Like a rainforest, your gut microbiome is healthier with more species diversity. A diverse microbiome helps prevent pathogens, enhances resilience, and supports gut health.</p>
+      <p class="mt-sm">Your microbiome diversity score is <strong>{{ d.score | int }}</strong>, which is
+        {% if d.label == "Strong" %}healthy and reflects a well-balanced gut microbial community.
+        {% elif d.label == "Within Range" %}within the healthy range and reflects a reasonably balanced gut.
+        {% else %}lower than our reference range, suggesting reduced microbial diversity.{% endif %}
+      </p>
+    </div>
+    <div class="score-gauge">
+      {{ gauge_svg(d.score, d.label) | safe }}
+      <br><span class="gauge-label {{ d.label | lower | replace(' ', '-') }}">{{ d.label }}</span>
+    </div>
+  </div>
+
+  {# ── Metabolic ── #}
+  {% set m = scores.metabolic %}
+  <div class="score-block">
+    <div class="score-text">
+      <h3>Metabolic Balance Score</h3>
+      <p>Your gut microbiome processes nutrients and maintains the balance of energy storage and expenditure under healthy conditions.</p>
+      <p class="mt-sm">Your metabolic balance score is <strong>{{ m.score | int }}</strong>, which is
+        {% if m.label == "Strong" %}on the higher side. The higher score is associated with stronger ability of fiber digestion and immune modulation.
+        {% elif m.label == "Within Range" %}within the healthy range, indicating balanced metabolic function.
+        {% else %}lower than our reference range, which may be associated with reduced metabolic efficiency.{% endif %}
+      </p>
+    </div>
+    <div class="score-gauge">
+      {{ gauge_svg(m.score, m.label) | safe }}
+      <br><span class="gauge-label {{ m.label | lower | replace(' ', '-') }}">{{ m.label }}</span>
+    </div>
+  </div>
+
+  {# ── Gut Barrier ── #}
+  {% set g = scores.gut_barrier %}
+  <div class="score-block">
+    <div class="score-text">
+      <h3>Gut Barrier Integrity Score</h3>
+      <p>A strong gut lining prevents toxins, undigested food, and bacteria from entering the bloodstream. If weakened, it can potentially cause inflammation and health issues — a condition known as leaky gut.</p>
+      <p class="mt-sm">Your gut barrier integrity score is <strong>{{ g.score | int }}</strong>, which is
+        {% if g.label == "Strong" %}excellent, indicating a well-functioning gut barrier.
+        {% elif g.label == "Within Range" %}within the healthy reference range, indicating adequate gut barrier function.
+        {% else %}lower than our reference range. This indicates reduced gut barrier function and may be associated with increased inflammation and digestive symptoms.{% endif %}
+      </p>
+    </div>
+    <div class="score-gauge">
+      {{ gauge_svg(g.score, g.label) | safe }}
+      <br><span class="gauge-label {{ g.label | lower | replace(' ', '-') }}">{{ g.label }}</span>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>Lab Director: {{ patient.lab_director }} &bull; CLIA ID: {{ patient.clia_id }}</span>
+    <span>2 / {{ total_pages }}</span>
+  </div>
+</div>
+
+{# ════════════════════════ DIFFERENTIAL BACTERIA PAGES ══════════════════════ #}
+{# Dynamic: no page limit — renders as many pages as needed (3 cards/page). #}
+{% if significant_bacteria %}
+{% for page_batch in significant_bacteria | batch(3) %}
+{% set diff_pg = loop.index + 2 %}
+<div class="page" id="diff-page-{{ loop.index }}">
+  <div class="page-header">
+    <div class="logo-small">{% if logo_uri %}<img src="{{ logo_uri }}" alt="Miora Health">{% endif %}</div>
+    <div class="patient-line">Patient: <strong>{{ patient.name }}</strong> &nbsp; Activation Code: <strong>{{ patient.activation_code }}</strong></div>
+  </div>
+
+  <div class="diff-page-title">Bacteria Outside the Expected Range{% if loop.index > 1 %} (cont.){% endif %}</div>
+  <div class="diff-page-subtitle">Bacteria with statistically significant differences from our healthy population reference.</div>
+
+  {% for bact in page_batch %}
+  {# Bar heights scaled to max 76px #}
+  {% set max_val = [bact.abundance_pct, bact.ref_pct] | max %}
+  {% set max_val = [max_val, 0.1] | max %}
+  {% set you_h = [((bact.abundance_pct / max_val * 68) | round | int), 3] | max %}
+  {% set ref_h = [((bact.ref_pct       / max_val * 68) | round | int), 3] | max %}
+
+  <div class="diff-card">
+    <div class="diff-card-header">
+      <span class="bacteria-name">{{ bact.name }}</span>
+    </div>
+    <div class="diff-card-body">
+      <div class="diff-bar-section">
+        <div class="bar-wrapper">
+          <div class="bar-container">
+            <div class="bar-pct" style="bottom: {{ you_h + 4 }}px;">{{ bact.abundance_pct | round(1) }}%</div>
+            <div class="bar you-{{ bact.label }}" style="height: {{ you_h }}px;"></div>
+          </div>
+          <div class="bar-label">You</div>
+        </div>
+        <div class="bar-wrapper">
+          <div class="bar-container">
+            <div class="bar-pct" style="bottom: {{ ref_h + 4 }}px;">{{ bact.ref_pct | round(1) }}%</div>
+            <div class="bar ref" style="height: {{ ref_h }}px;"></div>
+          </div>
+          <div class="bar-label">Average</div>
+        </div>
+      </div>
+      <div class="diff-text-section">
+        <div class="diff-interp-label">Interpretation</div>
+        <div class="diff-body-text">{{ bact.interpretation }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="page-footer">
+    <span>Lab Director: {{ patient.lab_director }} &bull; CLIA ID: {{ patient.clia_id }}</span>
+    <span>{{ diff_pg }} / {{ total_pages }}</span>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{# ════════════════════════════ MICROBIAL PROFILE PAGE ═══════════════════════ #}
+{% set profile_pg = 3 + diff_page_count %}
+<div class="page" id="profile">
+  <div class="page-header">
+    <div class="logo-small">{% if logo_uri %}<img src="{{ logo_uri }}" alt="Miora Health">{% endif %}</div>
+    <div class="patient-line">Patient: <strong>{{ patient.name }}</strong> &nbsp; Activation Code: <strong>{{ patient.activation_code }}</strong></div>
+  </div>
+
+  <div class="page-title" style="font-size:17pt;">Your Microbial Profile</div>
+
+  <div class="profile-stats">
+    <div class="stat-box teal">
+      <div class="stat-icon">🦠</div>
+      <div>
+        <div class="stat-number">{{ microbial_profile.species_count }}</div>
+        <div class="stat-label">Species Identified</div>
+      </div>
+    </div>
+    <div class="stat-box pink">
+      <div class="stat-icon">⊞</div>
+      <div>
+        <div class="stat-number">{{ microbial_profile.genera_count }}</div>
+        <div class="stat-label">Genera Identified</div>
+      </div>
+    </div>
+  </div>
+
+  {% if figures.top10 %}
+  <img class="top10-chart-img" src="{{ figures.top10 }}" alt="Top 10 bacteria by abundance">
+  {% endif %}
+
+  <table class="top10-table">
+    {% for bact in top10 %}
+    <tr>
+      <td><span class="top10-dot {{ bact.label }}"></span></td>
+      <td><span class="top10-name">{{ bact.display_name }}</span></td>
+      <td class="top10-desc">{{ bact.description }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <div class="page-footer">
+    <span>Lab Director: {{ patient.lab_director }} &bull; CLIA ID: {{ patient.clia_id }}</span>
+    <span>{{ profile_pg }} / {{ total_pages }}</span>
+  </div>
+</div>
+
+{# ═══════════════════════════ COMPOSITION SNAPSHOT ══════════════════════════ #}
+{% set composition_pg = 4 + diff_page_count %}
+<div class="page" id="composition">
+  <div class="page-header">
+    <div class="logo-small">{% if logo_uri %}<img src="{{ logo_uri }}" alt="Miora Health">{% endif %}</div>
+    <div class="patient-line">Patient: <strong>{{ patient.name }}</strong> &nbsp; Activation Code: <strong>{{ patient.activation_code }}</strong></div>
+  </div>
+
+  <div class="page-title" style="font-size:17pt; margin-bottom:7px;">Microbiome Composition Snapshot</div>
+  <div class="section-body" style="margin-bottom: 0.18in;">
+    This interactive composition map shows the taxonomic distribution of bacteria detected in your gut microbiome. Each ring represents a level of biological classification — from the outermost ring (species) to the inner rings (genus, family, phylum). Larger segments indicate higher relative abundance.
+  </div>
+
+  {% if figures.composition %}
+  <img class="composition-img" src="{{ figures.composition }}" alt="Krona microbiome composition map">
+  {% else %}
+  <div class="composition-placeholder">Microbiome composition chart not available for this patient.</div>
+  {% endif %}
+
+  <div class="page-footer">
+    <span>Lab Director: {{ patient.lab_director }} &bull; CLIA ID: {{ patient.clia_id }}</span>
+    <span>{{ composition_pg }} / {{ total_pages }}</span>
+  </div>
+</div>
+
+{# ══════════════════════ INTERPRETATION + FOLLOW-UP ═════════════════════════ #}
+{% set interp_pg = 5 + diff_page_count %}
+<div class="page" id="interpretation">
+  <div class="page-header">
+    <div class="logo-small">{% if logo_uri %}<img src="{{ logo_uri }}" alt="Miora Health">{% endif %}</div>
+    <div class="patient-line">Patient: <strong>{{ patient.name }}</strong> &nbsp; Activation Code: <strong>{{ patient.activation_code }}</strong></div>
+  </div>
+
+  <div class="page-title" style="font-size:17pt; margin-bottom: 0.18in;">Overall Interpretation</div>
+
+  <div class="interp-box">
+    {% for para in overall_interpretation.split(". ") %}
+    {% if para.strip() %}
+    <p>{{ para.strip() }}{% if not para.strip().endswith('.') %}.{% endif %}</p>
+    {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="section-heading" style="margin-top: 0.18in; margin-bottom: 0.12in;">Follow-up Plan</div>
+  <div class="followup-box">
+    <div class="followup-item">
+      <div class="followup-icon">📅</div>
+      <div>
+        <div class="followup-title">Reassessment</div>
+        <div class="followup-body">Recommended in 6–8 weeks after dietary changes
+          (<a href="https://miorahealth.com">Purchase Kit</a>)
+        </div>
+      </div>
+    </div>
+    <div class="followup-item">
+      <div class="followup-icon">📋</div>
+      <div>
+        <div class="followup-title">Dietary Consultation</div>
+        <div class="followup-body">Schedule a review with your doctor
+          (<a href="https://miorahealth.com">Book a call</a>)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-heading" style="margin-top: 0.18in; margin-bottom: 0.12in;">For More Information</div>
+  <div class="followup-box">
+    <div class="followup-item">
+      <div class="followup-icon">✉</div>
+      <div>
+        <div class="followup-body">If you have any questions about your report, please contact the Miora Health team via <a href="mailto:info@miorahealth.com">info@miorahealth.com</a>. We respond within 1–2 business days.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-heading" style="margin-top: 0.18in; margin-bottom: 0.1in;">Disclaimer</div>
+  <div class="disclaimer">
+    This microbiome test provides <strong>research-grade insights</strong> and is <strong>not a medical diagnosis</strong>. Results should be interpreted in the context of your overall health. Always consult a licensed healthcare professional before making health or dietary changes based on this report.
+  </div>
+
+  <div class="page-footer">
+    <span>Lab Director: {{ patient.lab_director }} &bull; CLIA ID: {{ patient.clia_id }}</span>
+    <span>{{ interp_pg }} / {{ total_pages }}</span>
+  </div>
+</div>
+
+</body>
+</html>

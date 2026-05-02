@@ -1,0 +1,156 @@
+---
+title: "pre-pipeline"
+author: "Hailin Liang"
+date: "2026-04-24"
+output: html_document
+---
+
+```{r}
+
+library(dplyr)
+library(readr)
+library(tidyr)
+library(stringr)
+
+setwd("/Users/lianghailin/miora/pipeline-trial")
+
+# ========= Load files =========
+otu <- read_csv("otu_table.csv", show_col_types = FALSE)
+taxa <- read_csv("taxa.csv", show_col_types = FALSE)
+meta <- read_csv("sample_data.csv", show_col_types = FALSE)
+
+# ========= Clean names =========
+colnames(otu) <- tolower(colnames(otu))
+colnames(taxa) <- tolower(colnames(taxa))
+colnames(meta) <- tolower(colnames(meta))
+
+# ========= Identify columns =========
+otu_id_col <- colnames(otu)[1]       # "unnamed: 0"
+taxa_id_col <- colnames(taxa)[1]     # "unnamed: 0"
+genus_col <- "genus"
+
+# In your sample_data.csv, barcode is stored in the first column
+meta_sample_col <- colnames(meta)[1] # "unnamed: 0"
+
+# Rename metadata columns for easier use
+meta <- meta %>%
+  rename(
+    sample_name = all_of(meta_sample_col),
+    patient_initials = patient.initials,
+    activation_code = activation.code
+  )
+
+# ========= OTU table to long format =========
+otu_long <- otu %>%
+  pivot_longer(
+    cols = -all_of(otu_id_col),
+    names_to = "sample_name",
+    values_to = "count"
+  )
+
+# ========= Join taxonomy =========
+otu_genus <- otu_long %>%
+  left_join(taxa, by = setNames(taxa_id_col, otu_id_col)) %>%
+  mutate(
+    genus = tolower(.data[[genus_col]]),
+    genus = ifelse(is.na(genus) | genus == "", "g__unclassified", genus),
+    genus = ifelse(str_starts(genus, "g__"), genus, paste0("g__", genus))
+  )
+
+# ========= Aggregate to genus-level relative abundance =========
+genus_table <- otu_genus %>%
+  group_by(sample_name, genus) %>%
+  summarise(count = sum(count, na.rm = TRUE), .groups = "drop") %>%
+  group_by(sample_name) %>%
+  # Change this line to multiply by 100
+  mutate(relative_abundance = (count / sum(count, na.rm = TRUE)) * 100) %>% 
+  ungroup()
+
+# ========= Join metadata =========
+genus_table <- genus_table %>%
+  left_join(meta, by = "sample_name")
+
+# ========= Make output folder =========
+dir.create("patient_inputs", showWarnings = FALSE)
+
+# ========= Loop through all barcode samples =========
+barcode_samples <- unique(genus_table$sample_name)
+barcode_samples <- barcode_samples[str_detect(barcode_samples, "^barcode[0-9]+\\.fastq\\.gz$")]
+
+for (sample in barcode_samples) {
+  
+  sample_df <- genus_table %>%
+    filter(sample_name == sample)
+  
+  initial_val <- unique(sample_df$patient_initials)[1]
+  activation_val <- unique(sample_df$activation_code)[1]
+  
+  if (is.na(initial_val) | is.na(activation_val)) {
+    cat("Skipping missing metadata:", sample, "\n")
+    next
+  }
+  
+  sample_csv <- sample_df %>%
+    select(genus, relative_abundance) %>%
+    pivot_wider(
+      names_from = genus,
+      values_from = relative_abundance,
+      values_fill = 0
+    )
+  
+  initial_clean <- str_replace_all(initial_val, "[^a-zA-Z0-9]", "_")
+  activation_clean <- str_replace_all(activation_val, "[^a-zA-Z0-9]", "_")
+  
+  output_file <- paste0(
+    "patient_inputs/",
+    initial_clean, "_",
+    activation_clean,
+    ".csv"
+  )
+  
+  write_csv(sample_csv, output_file)
+  
+  cat("Saved:", output_file, "\n")
+}
+```
+
+
+```{r}
+# ========= Aggregate to genus-level relative abundance (ROBUST) =========
+
+# 1. Aggregate counts first
+genus_counts <- otu_genus %>%
+  group_by(sample_name, genus) %>%
+  summarise(genus_sum = sum(count, na.rm = TRUE), .groups = "drop")
+
+# 2. DEBUG: Check total counts per sample before normalization
+sample_totals <- genus_counts %>%
+  group_by(sample_name) %>%
+  summarise(total_sample_reads = sum(genus_sum), .groups = "drop")
+
+print("--- DEBUG: TOTAL READS PER SAMPLE ---")
+print(sample_totals)
+
+# 3. Calculate Relative Abundance
+genus_table <- genus_counts %>%
+  left_join(sample_totals, by = "sample_name") %>%
+  mutate(relative_abundance = (genus_sum / total_sample_reads) * 100)
+
+# 4. DEBUG: Verify if each sample now sums to EXACTLY 100%
+check_normalization <- genus_table %>%
+  group_by(sample_name) %>%
+  summarise(sum_of_percentages = sum(relative_abundance), .groups = "drop")
+
+print("--- DEBUG: PERCENTAGE SUMS (SHOULD BE 100) ---")
+print(check_normalization)
+
+# 5. ROBUSTNESS CHECK: Catch any sample that doesn't sum to 100
+bad_samples <- check_normalization %>% 
+  filter(abs(sum_of_percentages - 100) > 0.001)
+
+if(nrow(bad_samples) > 0) {
+  warning("CRITICAL: The following samples do not sum to 100%:")
+  print(bad_samples)
+}
+
+```

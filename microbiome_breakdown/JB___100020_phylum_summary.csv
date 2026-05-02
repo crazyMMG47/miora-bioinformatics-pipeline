@@ -1,0 +1,6 @@
+Patient,Sample,Phylum,Count,Percentage
+JB___100020,barcode30.fastq.gz,p__Bacillota,148181,68.9111388072473
+JB___100020,barcode30.fastq.gz,p__Actinomycetota,38756,18.0233639644332
+JB___100020,barcode30.fastq.gz,p__Bacteroidota,18698,8.69544997953793
+JB___100020,barcode30.fastq.gz,p__Pseudomonadota,9288,4.319357118940437
+JB___100020,barcode30.fastq.gz,p__Fusobacteriota,109,0.05069012984113992
