@@ -328,8 +328,8 @@ def build_patient_json(
     top10_path = os.path.join(top10_dir, f"{sid}_top10.png")
     top10_csv  = os.path.join(top10_dir, f"{sid}_top10.csv")
 
-    # Snapshot files are named {pid}__{code}_snapshot.png
-    krona_path = os.path.join(krona_dir, f"{sid}_snapshot.png")
+    # Snapshot files are named {pid}__{code}_snapshot.svg (Krona downloads as SVG format)
+    krona_path = os.path.join(krona_dir, f"{sid}_snapshot.svg")
 
     if not os.path.isfile(top10_path):
         print(f"  warning: top10 chart not found at {top10_path}")
@@ -393,7 +393,7 @@ def main():
     parser.add_argument("--top10_dir",         default="data/run8/plots/",
                         help="Directory containing {sample}_top10.png files")
     parser.add_argument("--krona_dir",         default="data/run8/plots/",
-                        help="Directory containing {pid}*_snapshot.png Krona screenshots")
+                        help="Directory containing {pid}*_snapshot.svg Krona screenshots")
     parser.add_argument("--taxonomy_summary",  default="data/run8/sort/taxonomy_summary.csv",
                         help="CSV with genera and species counts per patient")
     parser.add_argument("--out_dir",           default="data/run8/json_output/")

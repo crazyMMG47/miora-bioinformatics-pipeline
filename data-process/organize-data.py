@@ -358,14 +358,14 @@ def organize_microbiome_data(run_number: str, base_dir: str):
             continue
 
         c_init = re.sub(r"[^a-zA-Z0-9]", "_", str(patient_initials))
-        c_act = re.sub(r"[^a-zA-Z0-9]", "_", str(activation_code))
+        c_act = re.sub(r"[^a-zA-Z0-9]", "_", str(activation_code).strip().lstrip("#").strip())
 
         sample_output = pd.DataFrame(row).T.drop(columns=required_cols)
 
         # Final patient file debug
         output_sum = sample_output.sum(axis=1).iloc[0]
         nonzero_cols = (sample_output.iloc[0] > 0).sum()
-        output_file = output_dir / f"{c_init}_{c_act}.csv"
+        output_file = output_dir / f"{c_init}__{c_act}.csv"
 
         logger.info("-" * 80)
         logger.info(f"Saving patient file: {output_file.name}")
