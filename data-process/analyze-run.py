@@ -130,6 +130,109 @@ class LabMicrobiomeAnalyzer:
         print(f"Matched B genera: {len(b_cols)}")
         print(f"Matched Proteobacteria genera: {len(p_cols)}")
 
+    def generate_taxonomy_counts(self):
+        print(">>> ENTERED generate_taxonomy_counts()")
+
+        # Prefer run-specific raw folder because your data is inside data/runX/raw/
+        candidate_dirs = [
+            self.input_dir,                  # data/runX/raw
+            self.run_path,                   # data/runX
+            self.base_path / "raw-data",     # old fallback
+        ]
+
+        raw_data_dir = None
+
+        for d in candidate_dirs:
+            print(f"Checking taxonomy raw-data folder: {d}")
+
+            if (
+                (d / "otu_table.csv").exists()
+                and (d / "taxa.csv").exists()
+                and (d / "sample_data.csv").exists()
+            ):
+                raw_data_dir = d
+                break
+
+        if raw_data_dir is None:
+            print("Warning: Could not generate taxonomy counts because raw input files are missing.")
+            print("Checked these folders:")
+            for d in candidate_dirs:
+                print(f"  {d}")
+            return pd.DataFrame()
+
+        otu_path = raw_data_dir / "otu_table.csv"
+        taxa_path = raw_data_dir / "taxa.csv"
+        meta_path = raw_data_dir / "sample_data.csv"
+
+        print(f"Using taxonomy count raw-data folder: {raw_data_dir}")
+        print(f"OTU file: {otu_path}")
+        print(f"Taxa file: {taxa_path}")
+        print(f"Meta file: {meta_path}")
+
+        otu = pd.read_csv(otu_path, index_col=0)
+        taxa = pd.read_csv(taxa_path, index_col=0)
+        meta = pd.read_csv(meta_path, index_col=0)
+
+        # Align OTU and taxa on shared NCBI IDs, then attach genus labels
+        shared_ids = otu.index.intersection(taxa.index)
+        otu = otu.loc[shared_ids].copy()
+        otu["Genus"] = taxa.loc[shared_ids, "Genus"].str.lower().values
+
+        # Sum read counts per genus per barcode, then transpose to (barcodes × genera)
+        genus_counts = otu.groupby("Genus").sum().T
+
+        # Swap barcode filenames for patient initials
+        barcode_to_patient = meta["Patient.Initials"].to_dict()
+        genus_counts.index = genus_counts.index.map(lambda b: barcode_to_patient.get(b, b))
+        genus_counts.index.name = "Sample"
+
+        out_path = self.sort_dir / "taxonomy_counts.csv"
+        genus_counts.to_csv(out_path)
+        print(f"Taxonomy counts saved to {out_path}")
+
+        return genus_counts
+
+    def generate_taxonomy_summary(self):
+        candidate_dirs = [self.input_dir, self.run_path, self.base_path / "raw-data"]
+        raw_data_dir = next(
+            (d for d in candidate_dirs
+             if (d / "otu_table.csv").exists()
+             and (d / "taxa.csv").exists()
+             and (d / "sample_data.csv").exists()),
+            None
+        )
+
+        if raw_data_dir is None:
+            print("Warning: Could not generate taxonomy summary — raw input files missing.")
+            return pd.DataFrame()
+
+        otu  = pd.read_csv(raw_data_dir / "otu_table.csv",  index_col=0)
+        taxa = pd.read_csv(raw_data_dir / "taxa.csv",        index_col=0)
+        meta = pd.read_csv(raw_data_dir / "sample_data.csv", index_col=0)
+
+        shared_ids = otu.index.intersection(taxa.index)
+        otu  = otu.loc[shared_ids]
+        taxa = taxa.loc[shared_ids]
+
+        barcode_to_patient = meta["Patient.Initials"].to_dict()
+
+        rows = []
+        for barcode in otu.columns:
+            present = otu[barcode] > 0
+            genera_identified  = taxa.loc[present, "Genus"].str.lower().nunique()
+            species_identified = taxa.loc[present, "Species"].str.lower().nunique()
+            rows.append({
+                "Sample":             barcode_to_patient.get(barcode, barcode),
+                "genera_identified":  genera_identified,
+                "species_identified": species_identified,
+            })
+
+        summary = pd.DataFrame(rows)
+        out_path = self.sort_dir / "taxonomy_summary.csv"
+        summary.to_csv(out_path, index=False)
+        print(f"Taxonomy summary saved to {out_path}")
+        return summary
+
     def run_differential_analysis(self, abundances, patient_id):
         results = []
         genera = [c for c in abundances.index if not re.search("photobacterium", c, re.I)]
@@ -219,15 +322,19 @@ class LabMicrobiomeAnalyzer:
         
         plt.gca().set_yticklabels(plt.gca().get_yticklabels(), fontstyle='italic', fontsize=11)
         
-        # 6. Save
+        # 6. Save plot and companion CSV so report generator uses identical data
         save_path = self.plot_dir / f"{patient_id}_top10.png"
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
         plt.close()
 
+        csv_path = self.plot_dir / f"{patient_id}_top10.csv"
+        top10.to_csv(csv_path, index=False)
+
     def process_all(self):
         self.load_resources()
         self.calculate_benchmarks()
-        
+        self.generate_taxonomy_counts()
+        self.generate_taxonomy_summary()
         score_accumulator = []
         stats_accumulator = []
 

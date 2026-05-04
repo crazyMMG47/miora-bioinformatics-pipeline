@@ -2,22 +2,19 @@
 generate_report_json.py
 =======================
 Builds one *_report_data.json per patient from three pipeline CSVs,
-a patient registry, taxonomy counts, microbiome breakdown data, and
-a bacteria knowledge base.
+a patient registry, taxonomy summary, and a bacteria knowledge base.
 
 Usage:
-  python3 generate_report_json.py \
-    --scores          data/run8/B_patient_scores.csv \
-    --significant     data/run8/B_patient_significant_taxa.csv \
-    --differential    data/run8/B_patient_differential_taxa.csv \
-    --registry        patient_registry.csv \
-    --bacteria_db     bacteria_db.json \
-    --phylum_map      phylum_map.json \
-    --top10_dir       top10_plots/ \
-    --krona_dir       krona-output/ \
-    --breakdown_dir   microbiome_breakdown/ \
-    --taxonomy_counts taxonomy_counts/patient_taxonomy_counts.csv \
-    --out_dir         data/run8/output/
+  python health-report-gen/generate_report_json.py \
+    --scores            data/run8/sort/all_patient_scores.csv \
+    --significant       data/run8/sort/significant_taxa.csv \
+    --differential      data/run8/sort/differential_taxa.csv \
+    --registry          data/run8/raw/patient_registry.csv \
+    --bacteria_db       database/bacteria_db.json \
+    --top10_dir         data/run8/plots/ \
+    --krona_dir         data/run8/plots/ \
+    --taxonomy_summary  data/run8/sort/taxonomy_summary.csv \
+    --out_dir           data/run8/json_output/
 """
 
 import argparse
@@ -126,15 +123,15 @@ def db_lookup(bacteria_db: dict, genus_raw: str, direction: str) -> dict:
 
 # ─────────────────────────────────────────────────────────────────────────────
 # SECTION 4 — Patient ID helpers
-# Sample filename: DD___swo1TMKZ.csv  ->  short ID = DD
+# Sample filename: DD__swo1TMKZ.csv  ->  short ID = DD
 # ─────────────────────────────────────────────────────────────────────────────
 
 def short_id(sample: str) -> str:
-    return sample.split("___")[0]
+    return sample.split("__")[0]
 
 
 def sample_clean(sample: str) -> str:
-    """'DD___swo1TMKZ.csv' -> 'DD___swo1TMKZ'"""
+    """'DD__swo1TMKZ.csv' -> 'DD__swo1TMKZ'"""
     return sample.replace(".csv", "")
 
 
@@ -187,7 +184,39 @@ def build_significant_bacteria(sig_rows: pd.DataFrame, bacteria_db: dict) -> lis
 # SECTION 7 — Top 10 bacteria by abundance
 # ─────────────────────────────────────────────────────────────────────────────
 
-def build_top10(diff_rows: pd.DataFrame, bacteria_db: dict) -> list:
+def build_top10(diff_rows: pd.DataFrame, bacteria_db: dict, top10_csv: str = "") -> list:
+    """
+    Build top-10 list from the companion CSV saved alongside the chart image so
+    that the table and the PNG always show the same bacteria in the same order.
+    Falls back to nlargest on diff_rows when the CSV is not available.
+    """
+    if top10_csv and os.path.isfile(top10_csv):
+        csv_df = pd.read_csv(top10_csv)
+        result = []
+        for _, row in csv_df.iterrows():
+            genus_raw   = f"g__{row['Genus'].strip().lower()}"
+            patient_pct = round(float(row["Abundance"]), 2)
+            diff_match  = diff_rows[diff_rows["Genus"] == genus_raw]
+            if not diff_match.empty:
+                ref_pct = round(float(diff_match.iloc[0]["Reference_Mean"]), 2)
+                t_stat  = float(diff_match.iloc[0]["T_Statistic"])
+                clf     = classify_status(patient_pct, ref_pct, t_stat)
+            else:
+                ref_pct = 0.0
+                clf     = {"status": "Within Range", "direction": "high"}
+            db = db_lookup(bacteria_db, genus_raw, clf["direction"])
+            result.append({
+                "display_name":  db["display_name"],
+                "genus_raw":     genus_raw,
+                "abundance_pct": patient_pct,
+                "ref_pct":       ref_pct,
+                "label":         db["label"],
+                "description":   db["description"],
+            })
+        return result
+
+    # Fallback: derive from differential taxa (may differ from chart)
+    print("  warning: top10 CSV not found — table order may differ from chart.")
     top = diff_rows.nlargest(10, "Patient_Abundance")
     result = []
     for _, row in top.iterrows():
@@ -205,83 +234,8 @@ def build_top10(diff_rows: pd.DataFrame, bacteria_db: dict) -> list:
         })
     return result
 
-
 # ─────────────────────────────────────────────────────────────────────────────
-# SECTION 8 — Phyla breakdown from microbiome_breakdown CSV
-#
-# Uses the per-patient *_microbiome_breakdown_by_phylum.csv which has
-# species-level rows with Phylum, Genus, Abundance_Percentage columns.
-# Genus percentages are aggregated, GTDB phylum names translated to classical.
-# Falls back to differential-taxa-derived phyla if the file is missing.
-# ─────────────────────────────────────────────────────────────────────────────
-
-def build_phyla_from_breakdown(breakdown_dir: str, sample_id: str,
-                                phylum_map: dict) -> list:
-    fname = f"{sample_id}_microbiome_breakdown_by_phylum.csv"
-    path  = os.path.join(breakdown_dir, fname)
-    if not os.path.isfile(path):
-        return []
-
-    df = pd.read_csv(path)
-    # Aggregate Abundance_Percentage to genus level
-    genus_agg = (
-        df.groupby(["Phylum", "Genus"])["Abundance_Percentage"]
-        .sum()
-        .reset_index()
-    )
-    genus_agg = genus_agg[genus_agg["Abundance_Percentage"] > 0]
-
-    phylum_groups: dict = {}
-    for _, row in genus_agg.iterrows():
-        classical = gtdb_to_classical(row["Phylum"])
-        # strip g__ prefix, capitalize
-        raw_genus  = row["Genus"].strip()
-        genus_name = re.sub(r"^g__", "", raw_genus.lower()).capitalize()
-        pct        = round(float(row["Abundance_Percentage"]), 2)
-
-        if classical not in phylum_groups:
-            phylum_groups[classical] = {
-                "phylum":    classical,
-                "total_pct": 0.0,
-                "genera":    [],
-            }
-        phylum_groups[classical]["total_pct"] += pct
-        phylum_groups[classical]["genera"].append({"name": genus_name, "pct": pct})
-
-    for p in phylum_groups.values():
-        p["total_pct"] = round(p["total_pct"], 2)
-        p["genera"].sort(key=lambda g: g["pct"], reverse=True)
-
-    return sorted(phylum_groups.values(), key=lambda x: x["total_pct"], reverse=True)
-
-
-def build_phyla_from_diff(diff_rows: pd.DataFrame, phylum_map: dict) -> list:
-    """Fallback: derive phyla from differential taxa when breakdown CSV is absent."""
-    df = diff_rows.copy()
-    df["phylum"] = df["Genus"].apply(
-        lambda g: phylum_map.get(genus_key(g), "Unclassified")
-    )
-    df["abundance_pct"] = df["Patient_Abundance"].round(2)
-
-    phylum_groups: dict = {}
-    for phylum, grp in df.groupby("phylum"):
-        total_pct = round(grp["abundance_pct"].sum(), 2)
-        genera = [
-            {"name": format_genus(row["Genus"]), "pct": round(row["abundance_pct"], 2)}
-            for _, row in grp.sort_values("abundance_pct", ascending=False).iterrows()
-            if row["abundance_pct"] > 0
-        ]
-        if genera:
-            phylum_groups[phylum] = {
-                "phylum":    phylum,
-                "total_pct": total_pct,
-                "genera":    genera,
-            }
-    return sorted(phylum_groups.values(), key=lambda x: x["total_pct"], reverse=True)
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# SECTION 9 — Taxonomy counts (species + genera identified)
+# SECTION 8 — Taxonomy summary (species + genera identified per patient)
 # ─────────────────────────────────────────────────────────────────────────────
 
 def load_taxonomy_counts(path: str) -> pd.DataFrame:
@@ -292,18 +246,19 @@ def load_taxonomy_counts(path: str) -> pd.DataFrame:
 
 def get_taxonomy_counts(tax_df: pd.DataFrame, sample_id: str) -> dict:
     """
-    sample_id: 'JB___100020'
-    Returns dict with genera_count and species_count from taxonomy_counts CSV.
-    Falls back to None if not found (caller uses diff-taxa count then).
+    sample_id: 'JB__100020'
+    taxonomy_summary.csv uses patient initials ('JB') as the Sample key.
+    Falls back to empty dict if not found (caller uses diff-taxa count then).
     """
     if tax_df.empty:
         return {}
-    row = tax_df[tax_df["Patient"] == sample_id]
+    pid = sample_id.split("__")[0]
+    row = tax_df[tax_df["Sample"] == pid]
     if row.empty:
         return {}
     return {
-        "genera_count":  int(row["Genera_Identified"].iloc[0]),
-        "species_count": int(row["Species_Identified"].iloc[0]),
+        "genera_count":  int(row["genera_identified"].iloc[0]),
+        "species_count": int(row["species_identified"].iloc[0]),
     }
 
 
@@ -329,7 +284,7 @@ def get_patient_info(sample: str, registry: dict) -> dict:
             "name":            r.get("Patient_Name",  "Unknown Patient"),
             "dob":             r.get("Date_of_Birth", "N/A"),
             "gender":          r.get("Gender",        "N/A"),
-            "activation_code": sample_clean(sample).split("___")[-1],
+            "activation_code": sample_clean(sample).split("__")[-1],
             "report_date":     r.get("Report_Date",   "N/A"),
             "provider":        r.get("Provider",      "Miora Health"),
             "lab_director":    r.get("Lab_Director",  "N/A"),
@@ -340,7 +295,7 @@ def get_patient_info(sample: str, registry: dict) -> dict:
         "name":            pid,
         "dob":             "N/A",
         "gender":          "N/A",
-        "activation_code": sample_clean(sample).split("___")[-1],
+        "activation_code": sample_clean(sample).split("__")[-1],
         "report_date":     "N/A",
         "provider":        "Miora Health",
         "lab_director":    "N/A",
@@ -353,32 +308,33 @@ def get_patient_info(sample: str, registry: dict) -> dict:
 # ─────────────────────────────────────────────────────────────────────────────
 
 def build_patient_json(
-    scores_row:    pd.Series,
-    sig_rows:      pd.DataFrame,
-    diff_rows:     pd.DataFrame,
-    patient_info:  dict,
-    top10_dir:     str,
-    krona_dir:     str,
-    bacteria_db:   dict,
-    phylum_map:    dict,
-    breakdown_dir: str,
-    tax_df:        pd.DataFrame,
+    scores_row:   pd.Series,
+    sig_rows:     pd.DataFrame,
+    diff_rows:    pd.DataFrame,
+    patient_info: dict,
+    top10_dir:    str,
+    krona_dir:    str,
+    bacteria_db:  dict,
+    tax_df:       pd.DataFrame,
 ) -> dict:
 
     div_score = int(scores_row["Diversity_Score_Scaled_1to10"])
     mb_score  = int(scores_row["Metabolic_Balance_Score_1to10"])
     gb_score  = int(scores_row["Gut_Barrier_Integrity_Score_1to10"])
     pid       = patient_info["id"]
-    sid       = sample_clean(scores_row["Sample"])   # e.g. "JB___100020"
+    sid       = sample_clean(scores_row["Sample"])   # e.g. "JB__100020"
 
     # ── Figure paths ─────────────────────────────────────────────────────────
     top10_path = os.path.join(top10_dir, f"{sid}_top10.png")
-    krona_path = os.path.join(krona_dir, f"{pid}.png")
+    top10_csv  = os.path.join(top10_dir, f"{sid}_top10.csv")
+
+    # Snapshot files are named {pid}__{code}_snapshot.png
+    krona_path = os.path.join(krona_dir, f"{sid}_snapshot.png")
 
     if not os.path.isfile(top10_path):
         print(f"  warning: top10 chart not found at {top10_path}")
     if not os.path.isfile(krona_path):
-        print(f"  warning: Krona PNG not found at {krona_path}")
+        print(f"  warning: Krona snapshot not found at {krona_path}")
 
     # ── Taxonomy counts ───────────────────────────────────────────────────────
     counts = get_taxonomy_counts(tax_df, sid)
@@ -390,14 +346,12 @@ def build_patient_json(
         species_count = genera_count
         print(f"  warning: taxonomy counts not found for {sid} — using diff-taxa count.")
 
-    # ── Phyla ─────────────────────────────────────────────────────────────────
-    phyla = build_phyla_from_breakdown(breakdown_dir, sid, phylum_map)
-    if not phyla:
-        print(f"  info: no breakdown CSV for {sid} — falling back to diff-taxa phyla.")
-        phyla = build_phyla_from_diff(diff_rows, phylum_map)
-
     return {
         "patient": patient_info,
+        "figures": {
+            "top10":       top10_path,
+            "composition": krona_path,
+        },
         "scores": {
             "diversity": {
                 "score":        div_score,
@@ -412,19 +366,14 @@ def build_patient_json(
             "gut_barrier": {
                 "score":              gb_score,
                 "label":             score_label(gb_score),
-                "proteobacteria_pct": round(float(scores_row["Proteobacteria_Percentage"]), 4),
+                "proteobacteria_pct": round(float(scores_row["Proteobacteria_Abundance_Raw"]), 4),
             },
         },
         "significant_bacteria": build_significant_bacteria(sig_rows, bacteria_db),
-        "top10":                build_top10(diff_rows, bacteria_db),
+        "top10":                build_top10(diff_rows, bacteria_db, top10_csv),
         "microbial_profile": {
             "species_count": species_count,
             "genera_count":  genera_count,
-        },
-        "phyla":   phyla,
-        "figures": {
-            "top10":       top10_path,
-            "composition": krona_path,
         },
         "overall_interpretation": f"[TODO: overall interpretation for {patient_info['name']}]",
     }
@@ -436,21 +385,18 @@ def build_patient_json(
 
 def main():
     parser = argparse.ArgumentParser(description="Generate per-patient report JSON files")
-    parser.add_argument("--scores",          required=True,  help="All-patient scores CSV")
-    parser.add_argument("--significant",     required=True,  help="All-patient significant taxa CSV")
-    parser.add_argument("--differential",    required=True,  help="All-patient differential taxa CSV")
-    parser.add_argument("--registry",        default="patient_registry.csv")
-    parser.add_argument("--bacteria_db",     default="bacteria_db.json")
-    parser.add_argument("--phylum_map",      default="phylum_map.json")
-    parser.add_argument("--top10_dir",       default="top10_plots/",
+    parser.add_argument("--scores",            required=True,  help="All-patient scores CSV")
+    parser.add_argument("--significant",       required=True,  help="All-patient significant taxa CSV")
+    parser.add_argument("--differential",      required=True,  help="All-patient differential taxa CSV")
+    parser.add_argument("--registry",          default="data/run8/raw/patient_registry.csv")
+    parser.add_argument("--bacteria_db",       default="database/bacteria_db.json")
+    parser.add_argument("--top10_dir",         default="data/run8/plots/",
                         help="Directory containing {sample}_top10.png files")
-    parser.add_argument("--krona_dir",       default="krona-output/",
-                        help="Directory containing {pid}.png Krona screenshots")
-    parser.add_argument("--breakdown_dir",   default="microbiome_breakdown/",
-                        help="Directory containing per-patient microbiome_breakdown_by_phylum CSVs")
-    parser.add_argument("--taxonomy_counts", default="taxonomy_counts/patient_taxonomy_counts.csv",
+    parser.add_argument("--krona_dir",         default="data/run8/plots/",
+                        help="Directory containing {pid}*_snapshot.png Krona screenshots")
+    parser.add_argument("--taxonomy_summary",  default="data/run8/sort/taxonomy_summary.csv",
                         help="CSV with genera and species counts per patient")
-    parser.add_argument("--out_dir",         default="data/run8/output/")
+    parser.add_argument("--out_dir",           default="data/run8/json_output/")
     args = parser.parse_args()
 
     os.makedirs(args.out_dir, exist_ok=True)
@@ -460,24 +406,17 @@ def main():
     diff_df     = pd.read_csv(args.differential)
     registry    = load_registry(args.registry)
     bacteria_db = load_bacteria_db(args.bacteria_db)
-    tax_df      = load_taxonomy_counts(args.taxonomy_counts)
+    tax_df      = load_taxonomy_counts(args.taxonomy_summary)
 
-    # Load phylum map (genus -> classical phylum name, lowercase keys)
-    phylum_map: dict = {}
-    if os.path.isfile(args.phylum_map):
-        with open(args.phylum_map) as f:
-            phylum_map = json.load(f)
-    else:
-        print(f"  warning: phylum_map not found at {args.phylum_map}")
 
     print(f"Bacteria DB: {len(bacteria_db)} entries")
     print(f"Scores: {len(scores_df)} patients\n")
 
     for _, scores_row in scores_df.iterrows():
         sample    = scores_row["Sample"]
-        sid       = sample_clean(sample)
-        sig_rows  = sig_df[sig_df["Sample"] == sample].copy()
-        diff_rows = diff_df[diff_df["Sample"] == sample].copy()
+        sid       = sample_clean(sample)   # strips .csv  e.g. "DD__swo1TMKZ"
+        sig_rows  = sig_df[sig_df["Sample"] == sid].copy()
+        diff_rows = diff_df[diff_df["Sample"] == sid].copy()
 
         if diff_rows.empty:
             print(f"  warning: No differential taxa for {sample} — skipping.")
@@ -489,12 +428,10 @@ def main():
         data = build_patient_json(
             scores_row, sig_rows, diff_rows,
             patient_info,
-            top10_dir     = args.top10_dir,
-            krona_dir     = args.krona_dir,
-            bacteria_db   = bacteria_db,
-            phylum_map    = phylum_map,
-            breakdown_dir = args.breakdown_dir,
-            tax_df        = tax_df,
+            top10_dir   = args.top10_dir,
+            krona_dir   = args.krona_dir,
+            bacteria_db = bacteria_db,
+            tax_df      = tax_df,
         )
 
         out_path = os.path.join(args.out_dir, f"{patient_info['id']}_report_data.json")

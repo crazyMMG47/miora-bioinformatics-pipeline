@@ -5,11 +5,11 @@ Reads per-patient JSON files and renders each into a self-contained
 PDF report using Jinja2 + WeasyPrint.
 
 Usage:
-  python3 render_reports.py \
-    --data_dir  data/run8/output/ \
+  python health-report-gen/render_reports.py \
+    --data_dir  data/run8/json_output/ \
     --template  templates/report.html \
     --out_dir   data/run8/output/pdfs/ \
-    --logo      MioraLogo.png
+    --logo      picture/MioraLogo.png
 """
 
 import argparse
@@ -106,7 +106,6 @@ def render_patient(data: dict, template, out_path: str, logo_uri: str) -> None:
         significant_bacteria   = data["significant_bacteria"],
         top10                  = data["top10"],
         microbial_profile      = data["microbial_profile"],
-        phyla                  = data["phyla"],
         figures                = {"top10": top10_uri, "composition": composition_uri},
         overall_interpretation = data["overall_interpretation"],
         phylum_colors          = PHYLUM_COLORS,

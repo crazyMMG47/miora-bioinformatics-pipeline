@@ -27,32 +27,21 @@ async def generate_snapshots(run_number, base_dir):
                 # 1. Click the 'Snapshot' button and wait for the popup
                 async with page.expect_popup() as popup_info:
                     await page.get_by_role("button", name="Snapshot").click()
-                
+
                 snapshot_page = await popup_info.value
                 await snapshot_page.wait_for_load_state("networkidle")
 
-                # 2. INJECT CSS TO CLEAN THE IMAGE
-                # - Hides the 'Download Snapshot' link
-                # - Adds padding to prevent the 'g_' labels from being cut off
-                await snapshot_page.add_style_tag(content="""
-                    a { display: none !important; } 
-                    body { 
-                        padding: 100px !important; 
-                        background-color: white !important; 
-                    }
-                """)
-                
-                # Small delay to ensure the browser applies the padding and renders labels
-                await snapshot_page.wait_for_timeout(500)
-
-                # 3. Save the clean image
+                # 2. Click 'Download Snapshot' and capture the downloaded file
                 output_name = html_file.stem.replace("_krona", "_snapshot") + ".png"
                 output_path = snapshot_dir / output_name
-                
-                # 'full_page=True' ensures the new padding is included in the shot
-                await snapshot_page.screenshot(path=str(output_path), full_page=True)
-                print(f"✅ Cleaned high-res snapshot saved: {output_path.name}")
-                
+
+                async with snapshot_page.expect_download() as download_info:
+                    await snapshot_page.get_by_role("link", name="Download Snapshot").click()
+
+                download = await download_info.value
+                await download.save_as(str(output_path))
+                print(f"✅ Downloaded snapshot saved: {output_path.name}")
+
                 await snapshot_page.close()
 
             except Exception as e:

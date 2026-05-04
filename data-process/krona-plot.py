@@ -92,7 +92,7 @@ def generate_krona_plots(run_number, base_dir):
             continue
 
         initials = str(raw_initials).strip()
-        activation = str(raw_activation).strip()
+        activation = str(raw_activation).strip().lstrip("#").strip()
 
         # Create Patient ID for filename
         clean_initials = re.sub(r'[^a-zA-Z0-9]', '_', initials)
